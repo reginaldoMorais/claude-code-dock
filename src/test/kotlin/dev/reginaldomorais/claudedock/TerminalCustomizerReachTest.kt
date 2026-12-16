@@ -6,7 +6,6 @@ import com.intellij.testFramework.ExtensionTestUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.jediterm.core.util.TermSize
 import org.jetbrains.plugins.terminal.LocalTerminalCustomizer
-import org.jetbrains.plugins.terminal.LocalTerminalDirectRunner
 import org.jetbrains.plugins.terminal.ShellStartupOptions
 
 /**
@@ -35,7 +34,7 @@ class TerminalCustomizerReachTest : BasePlatformTestCase() {
             testRootDisposable,
         )
 
-        val runner = LocalTerminalDirectRunner.createTerminalRunner(project)
+        val runner = ClaudeTerminalRunner(project)
         val options = ShellStartupOptions.Builder()
             .workingDirectory(ClaudeWorkingDirectory.resolve(project.basePath))
             .initialTermSize(TermSize(80, 24))
@@ -59,7 +58,7 @@ class TerminalCustomizerReachTest : BasePlatformTestCase() {
             testRootDisposable,
         )
 
-        val runner = LocalTerminalDirectRunner.createTerminalRunner(project)
+        val runner = ClaudeTerminalRunner(project)
         val options = ShellStartupOptions.Builder()
             .workingDirectory(ClaudeWorkingDirectory.resolve(project.basePath))
             .initialTermSize(TermSize(80, 24))

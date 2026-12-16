@@ -85,12 +85,20 @@ Parâmetros ficam em [gradle.properties](gradle.properties):
 | Propriedade        | Valor                            | Descrição                         |
 | ------------------ | -------------------------------- | --------------------------------- |
 | `pluginGroup`      | `dev.reginaldomorais.claudedock` | groupId do artefato               |
-| `pluginVersion`    | `0.11.1`                         | versão do plugin                  |
+| `pluginVersion`    | `0.11.2`                         | versão do plugin                  |
 | `platformVersion`  | `2026.2`                         | IntelliJ IDEA usado na compilação |
 | `pluginSinceBuild` | `252`                            | build mínima suportada            |
 
 A partir de 2025.3 (253) a JetBrains unificou a distribuição — não há mais IC
 publicada separadamente, então compilamos contra a distribuição única.
+
+## Emojis
+
+As sessões usam a fonte de emoji do sistema: Noto Color Emoji (Linux), Apple Color Emoji (macOS) ou
+Segoe UI Emoji (Windows). Só o Linux foi testado. Sem nenhuma delas, vale a fonte que o IDE escolher.
+
+Bandeiras e emojis compostos (`🇧🇷`, `👍🏽`, `👨‍💻`) podem sair quebrados: o terminal do IDE reserva
+colunas demais para eles.
 
 ## Estrutura
 
@@ -98,6 +106,8 @@ publicada separadamente, então compilamos contra a distribuição única.
 src/main/kotlin/dev/reginaldomorais/claudedock/
   ClaudeToolWindowFactory.kt      # tool window dedicada
   ClaudeTerminalSessionFactory.kt # criação de sessões de terminal
+  ClaudeTerminalRunner.kt         # painel do terminal com suporte a emoji
+  ClaudeEmojiFont.kt              # escolha da fonte de emoji do sistema
   ClaudeCommand.kt                # montagem do comando `claude`
   actions/                        # nova sessão, resume, abrir dock
   settings/                       # Settings → Tools → Claude Code Dock
