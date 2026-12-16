@@ -6,6 +6,7 @@
 > - **Limitação aceita:** bandeiras e emojis compostos (🇧🇷, 👍🏽, 👨‍💻) saem quebrados. O JediTerm reserva de 4 a 11 colunas para eles, e o Claude Code conta 2.
 > - **`verifyPlugin`:** compatível de 252 a 263. A tarefa ainda reprova por uso de API interna anterior a este plano.
 > - **Fora do plano:** corrigido `expandUserHome`, que não existe na 252 (`bugfix/config-dir-home-expansion`).
+> - **Defeito achado depois da 0.11.2:** com Vulkan, o JBR não desenha glifo colorido. Corrigido na 0.11.3, pintando o emoji como imagem (DEF-15 no SPEC).
 > - **Sem confirmação manual registrada:** seleção e cópia, zoom e split com emojis.
 
 ## Context

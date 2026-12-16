@@ -1,8 +1,9 @@
 # SPEC — Claude Code Dock: tool window dedicada para JetBrains
 
-- **Versão:** 1.13
+- **Versão:** 1.13.1
 - **Data:** 2026-12-16
-- **Status:** **v1.13 — RF-63 (emojis em cores) e DEF-14 (sessão que não abria na 2025.2)
+- **Status:** **v1.13.1 — DEF-15 corrigido: emojis em branco com Vulkan. 204 testes verdes.**
+  _Status anterior:_ **v1.13 — RF-63 (emojis em cores) e DEF-14 (sessão que não abria na 2025.2)
   implementados. 197 testes verdes. T-3.88 aprovado no essencial no IDE real.** _Status anterior:_ **v1.12.1 — DEF-13 corrigido: o ícone das ações (RF-09, RF-49) saía do gutter do menu
   e era desenhado junto do texto. 187 testes verdes. T-3.87 aprovado no IDE real.** _Status anterior:_ **v1.12 — RF-58 a RF-62 implementados e validados no IDE real; 184 testes verdes.**
   **O F3 encontrou dois defeitos, os dois corrigidos e reverificados:** DEF-11 (o subtítulo nascia
@@ -56,6 +57,7 @@
 > | 1.12   | 2026-08-17 | **Renomear a aba e nomear a sessão dividida (RF-58 a RF-62).** A metade da aba é reuso puro: `ToolWindowTabRenameActionBase` já existe na plataforma e o Terminal a registra em `ToolWindowContextMenu` (D-53) — zero linha de UI nossa. A metade da pane esbarra em **Q-28**, e é resolvida sem revogá-la: o subtítulo é pintado na faixa de respiro que `ClaudeSessionPadding` já desenha, custando **zero altura** (D-54). O `(encerrado)` era o ponto de falha (Achado 43) |
 > | 1.12.1 | 2026-10-18 | **DEF-13** — o ícone de 20 px das ações caía na coluna do texto do menu: `BegMenuItemUI` só põe no gutter ícones de até 18 px. Ações passam a usar `claudeDuckAction.svg` (16 px); a tool window segue em 20 px (D-56, Achado 45) |
 > | 1.13 | 2026-12-16 | **RF-63** — emojis em cores na sessão, com a fonte de emoji do sistema (D-57, Achado 46). **DEF-14** — na 252, a sessão não abria com `CLAUDE_CONFIG_DIR` definido |
+> | 1.13.1 | 2026-12-16 | **DEF-15** — com Vulkan, o JBR não desenha glifo colorido e os emojis sumiam; agora são pintados como imagem (D-58) |
 > | 1.10.2 | 2026-08-09 | **DEF-09 resolvido, e não era o que a v1.10.1 dizia.** A barra da seleção deixa de ser `JBPopup` e vira filho do `JLayeredPane` em `POPUP_LAYER` (**RF-53**): quem a derrubava era o `IdePopupManager.closeAllPopups`, medido com instrumentação. Funciona com e sem `Shift` — exigir `Shift` foi proposto e recusado. **Achado 36**: mecanismo confirmado ≠ causa observada                                                           |
 > | 1.10.1 | 2026-08-09 | **DEF-09, primeira tentativa — não resolveu.** Atribuiu o sintoma ao `TerminalPanel.scrollArea`, que chama `updateSelection(null)` incondicionalmente. O mecanismo é real e verificado no bytecode, mas não era a causa. Sobraram duas mudanças que se sustentam sozinhas: não ouvir `TerminalSelectionChangesListener` e agir sobre o trecho capturado ([snapshot]). Ícone de RF-51 para o cinza neutro (`AllIcons.Actions.Profile`)  |
 > | 1.10   | 2026-08-08 | Três pedidos avaliados. **RF-50** — play do trecho no popup da seleção, **revogando o teto de dois botões de R-23** com critério novo (Achado 34). **RF-51** — `/usage` no cabeçalho, entregue como envio à sessão e **não** como popup, porque o popup exigiria o token do usuário (Achado 35). **Colar print screen recusado como RF**: o CLI já implementa o caminho e o que falta é um pacote do sistema (Achado 33, Q-32, T-3.62) |
@@ -675,6 +677,20 @@ flowchart TD
 > **Nota de forma.** Este é o primeiro diagrama `mermaid` do documento — as 11 versões anteriores
 > usaram blocos ASCII, e eles continuam onde estão. A troca aqui é deliberada e local: o roteiro
 > de SDD pede **o nó que quebra em destaque**, e destaque é o que o ASCII não faz.
+
+### DEF-15 — emojis em branco com a aceleração Vulkan _(v1.13.1)_
+
+**Sintoma:** no GoLand 2026.3 (Wayland), a linha de emojis saía vazia. A 0.11.2 foi aprovada no
+`runIde`, que roda **sem** Vulkan.
+
+**Causa, medida no JBR do GoLand:** com `-Dsun.java2d.vulkan=true`, nenhum glifo colorido é
+desenhado (0 pixels), com qualquer fonte ou tamanho. Sem a opção, os mesmos glifos aparecem.
+
+**Correção (D-58):** `ClaudeEmojiGraphics` pinta o emoji em memória e o copia como imagem, o que o
+Vulkan desenha. Vale em todos os modos, para haver um caminho só.
+
+**Lição:** aprovação visual vale para o modo de renderização em que foi feita. Para reproduzir o do
+GoLand no sandbox, é preciso ligar `sun.java2d.vulkan`.
 
 ### DEF-14 — na 252, a sessão não abria com diretório de configuração definido _(v1.13)_
 

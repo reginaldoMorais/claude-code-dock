@@ -2,9 +2,11 @@ package dev.reginaldomorais.claudedock
 
 import com.intellij.terminal.JBTerminalWidget
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.ui.Graphics2DDelegate
 import com.jediterm.core.util.TermSize
 import com.jediterm.terminal.TextStyle
 import org.jetbrains.plugins.terminal.ShellStartupOptions
+import java.awt.image.BufferedImage
 
 /** Garante que a sessão nasce com o painel que sabe desenhar emojis. */
 class ClaudeTerminalRunnerTest : BasePlatformTestCase() {
@@ -31,7 +33,31 @@ class ClaudeTerminalRunnerTest : BasePlatformTestCase() {
         assertEquals(expected.family, panel.getFontToDisplay(text, 0, text.size, TextStyle.EMPTY).family)
     }
 
-    private fun createPanel() = JBTerminalWidget.asJediTermWidget(
+    fun `test o painel nunca pede emoji como texto`() {
+        val emoji = "\u2753"
+        if (ClaudeEmojiFont().fontFor(emoji.toCharArray(), 0, 1, 13f) == null) return
+
+        val widget = createWidget()
+        widget.setSize(400, 100)
+        widget.terminalPanel.setSize(400, 100)
+        widget.terminal.writeCharacters("A$emoji")
+        val texts = mutableListOf<String>()
+        val canvas = BufferedImage(400, 100, BufferedImage.TYPE_INT_RGB)
+        (widget.terminalPanel as ClaudeTerminalPanel).paintComponent(
+            object : Graphics2DDelegate(canvas.createGraphics()) {
+                override fun drawChars(data: CharArray, offset: Int, length: Int, x: Int, y: Int) {
+                    texts += String(data, offset, length)
+                }
+            },
+        )
+
+        assertTrue("o painel não pintou o texto: $texts", "A" in texts)
+        assertFalse("emoji pedido como texto: $texts", texts.any { emoji in it })
+    }
+
+    private fun createPanel() = createWidget().terminalPanel
+
+    private fun createWidget() = JBTerminalWidget.asJediTermWidget(
         ClaudeTerminalRunner(project).startShellTerminalWidget(
             testRootDisposable,
             ShellStartupOptions.Builder()
@@ -41,5 +67,5 @@ class ClaudeTerminalRunnerTest : BasePlatformTestCase() {
             // Adia o processo até a UI aparecer, o que não acontece no teste: nenhum shell nasce.
             true,
         ),
-    )!!.terminalPanel
+    )!!
 }

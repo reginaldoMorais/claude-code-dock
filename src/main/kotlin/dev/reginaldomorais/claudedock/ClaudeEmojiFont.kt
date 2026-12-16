@@ -41,6 +41,9 @@ class ClaudeEmojiFont(private val families: List<String> = DEFAULT_FAMILIES) {
             ?: base.deriveFont(size).also { sizedFont = it }
     }
 
+    /** Diz se [font] é a fonte de emoji escolhida aqui, em qualquer tamanho. */
+    fun owns(font: Font): Boolean = baseFont?.name == font.name
+
     companion object {
 
         /** Fontes de emoji padrão de Linux, macOS e Windows, nesta ordem. */

@@ -7,6 +7,21 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [0.11.3] — 2026-12-16
+
+### Corrigido
+
+- **Emojis sumiam da sessão em IDEs com aceleração Vulkan**, como o GoLand 2026.3 no Linux com
+  Wayland. O espaço ficava em branco. O Java da JetBrains não desenha caracteres coloridos nesse
+  modo, e a 0.11.2 piorou o caso: símbolos que antes saíam em preto e branco, como `❓`, também
+  sumiram. O plugin agora pinta cada emoji como imagem.
+
+### Testes
+
+204 testes automatizados (eram 197 na 0.11.2), todos passando.
+
+---
+
 ## [0.11.2] — 2026-12-16
 
 Versão de **correções**: emojis em cores na sessão, e um conserto para quem ainda usa a 2025.2.
@@ -415,6 +430,7 @@ As versões `0.5.x` e anteriores são anteriores a este arquivo e não estão de
 histórico completo, com as decisões de projeto e as descobertas de cada rodada, está em
 [`plans/sdd/HANDOFF.md`](plans/sdd/HANDOFF.md).
 
+[0.11.3]: https://github.com/reginaldoMorais/claude-code-dock/compare/v0.11.2...v0.11.3
 [0.11.2]: https://github.com/reginaldoMorais/claude-code-dock/compare/v0.11.1...v0.11.2
 [0.11.1]: https://github.com/reginaldoMorais/claude-code-dock/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/reginaldoMorais/claude-code-dock/compare/v0.10.0...v0.11.0

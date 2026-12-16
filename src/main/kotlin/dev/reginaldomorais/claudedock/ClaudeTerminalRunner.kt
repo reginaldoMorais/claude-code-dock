@@ -15,6 +15,8 @@ import org.jetbrains.plugins.terminal.LocalTerminalDirectRunner
 import org.jetbrains.plugins.terminal.ShellStartupOptions
 import org.jetbrains.plugins.terminal.ShellTerminalWidget
 import java.awt.Font
+import java.awt.Graphics
+import java.awt.Graphics2D
 
 /**
  * Runner padrão da plataforma, trocando só o painel que desenha a sessão.
@@ -65,8 +67,13 @@ internal class ClaudeTerminalPanel(
         EMOJI_FONT.fontFor(text, start, end, fontSettings.terminalFontSize)
             ?: super.getFontToDisplay(text, start, end, style)
 
+    /** Emoji vai para a tela como imagem; ver [ClaudeEmojiGraphics]. */
+    public override fun paintComponent(g: Graphics) =
+        super.paintComponent(ClaudeEmojiGraphics(g as Graphics2D, EMOJI_FONT, EMOJI_IMAGES))
+
     private companion object {
-        /** Compartilhada entre sessões: a fonte de emoji é do sistema, não da sessão. */
+        /** Compartilhadas entre sessões: a fonte de emoji é do sistema, não da sessão. */
         val EMOJI_FONT = ClaudeEmojiFont()
+        val EMOJI_IMAGES = ClaudeEmojiImages()
     }
 }

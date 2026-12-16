@@ -85,7 +85,7 @@ Parâmetros ficam em [gradle.properties](gradle.properties):
 | Propriedade        | Valor                            | Descrição                         |
 | ------------------ | -------------------------------- | --------------------------------- |
 | `pluginGroup`      | `dev.reginaldomorais.claudedock` | groupId do artefato               |
-| `pluginVersion`    | `0.11.2`                         | versão do plugin                  |
+| `pluginVersion`    | `0.11.3`                         | versão do plugin                  |
 | `platformVersion`  | `2026.2`                         | IntelliJ IDEA usado na compilação |
 | `pluginSinceBuild` | `252`                            | build mínima suportada            |
 
@@ -108,6 +108,7 @@ src/main/kotlin/dev/reginaldomorais/claudedock/
   ClaudeTerminalSessionFactory.kt # criação de sessões de terminal
   ClaudeTerminalRunner.kt         # painel do terminal com suporte a emoji
   ClaudeEmojiFont.kt              # escolha da fonte de emoji do sistema
+  ClaudeEmojiGraphics.kt          # pinta o emoji como imagem (Vulkan do JBR)
   ClaudeCommand.kt                # montagem do comando `claude`
   actions/                        # nova sessão, resume, abrir dock
   settings/                       # Settings → Tools → Claude Code Dock
