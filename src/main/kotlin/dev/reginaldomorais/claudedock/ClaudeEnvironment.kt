@@ -1,7 +1,5 @@
 package dev.reginaldomorais.claudedock
 
-import com.intellij.openapi.util.io.OSAgnosticPathUtil
-
 /**
  * Monta o ambiente extra entregue à sessão (RF-19).
  *
@@ -23,6 +21,17 @@ object ClaudeEnvironment {
         val trimmed = configDir?.trim().orEmpty()
         if (trimmed.isEmpty()) return emptyMap()
 
-        return mapOf(CONFIG_DIR_VAR to OSAgnosticPathUtil.expandUserHome(trimmed))
+        return mapOf(CONFIG_DIR_VAR to expandUserHome(trimmed))
+    }
+
+    /**
+     * Troca o `~` inicial pelo diretório do usuário; `~outro/…` fica como está.
+     *
+     * Mesma regra de `OSAgnosticPathUtil.expandUserHome`, que não dá para usar: ele não existe na
+     * 252, a versão mínima suportada, e a sessão morria com `NoSuchMethodError`.
+     */
+    private fun expandUserHome(path: String): String {
+        val startsAtHome = path == "~" || path.startsWith("~/") || path.startsWith("~\\")
+        return if (startsAtHome) System.getProperty("user.home") + path.substring(1) else path
     }
 }
