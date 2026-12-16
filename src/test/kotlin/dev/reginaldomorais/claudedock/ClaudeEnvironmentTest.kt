@@ -39,4 +39,18 @@ class ClaudeEnvironmentTest {
             ClaudeEnvironment.build("~/.claude-work"),
         )
     }
+
+    @Test
+    fun `til sozinho e com barra invertida tambem sao expandidos`() {
+        val home = SystemProperties.getUserHome()
+        assertEquals(home, ClaudeEnvironment.build("~")["CLAUDE_CONFIG_DIR"])
+        assertEquals("$home\\.claude-work", ClaudeEnvironment.build("~\\.claude-work")["CLAUDE_CONFIG_DIR"])
+    }
+
+    @Test
+    fun `til que nao indica o proprio usuario fica intacto`() {
+        listOf("~outro/.claude", "/opt/~/claude").forEach {
+            assertEquals(it, ClaudeEnvironment.build(it)["CLAUDE_CONFIG_DIR"])
+        }
+    }
 }
