@@ -7,20 +7,17 @@ segue [SemVer](https://semver.org/lang/pt-BR/).
 
 ---
 
-## [0.12.0] — 2026-12-16
+## [0.11.2] — 2026-12-16
 
-Versão dos **emojis em cores**, com uma correção para quem ainda usa a 2025.2.
+Versão de **correções**: emojis em cores na sessão, e um conserto para quem ainda usa a 2025.2.
 
-### Adicionado
+### Corrigido
 
-- **Emojis coloridos na sessão.** `❓` e `↩️`, entre outros, saíam como símbolos
+- **Emojis apareciam sem cor na sessão.** `❓` e `↩️`, entre outros, saíam como símbolos
   monocromáticos mesmo com uma fonte de emoji instalada, porque o terminal fica com a primeira fonte
   que tem o caractere. As sessões do plugin agora usam a fonte de emoji do sistema. Símbolos que o
   Unicode trata como texto, como `↩` e `⚠` sem o seletor de emoji, continuam como estavam. O
   terminal nativo do IDE não muda.
-
-### Corrigido
-
 - **Na 2025.2, a sessão não abria com um diretório de configuração definido.** O plugin usava uma
   função da plataforma que só existe em versões mais novas do IDE.
 
@@ -418,7 +415,7 @@ As versões `0.5.x` e anteriores são anteriores a este arquivo e não estão de
 histórico completo, com as decisões de projeto e as descobertas de cada rodada, está em
 [`plans/sdd/HANDOFF.md`](plans/sdd/HANDOFF.md).
 
-[0.12.0]: https://github.com/reginaldoMorais/claude-code-dock/compare/v0.11.1...v0.12.0
+[0.11.2]: https://github.com/reginaldoMorais/claude-code-dock/compare/v0.11.1...v0.11.2
 [0.11.1]: https://github.com/reginaldoMorais/claude-code-dock/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/reginaldoMorais/claude-code-dock/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/reginaldoMorais/claude-code-dock/compare/v0.9.0...v0.10.0

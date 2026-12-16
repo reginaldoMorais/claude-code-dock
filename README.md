@@ -85,7 +85,7 @@ Parâmetros ficam em [gradle.properties](gradle.properties):
 | Propriedade        | Valor                            | Descrição                         |
 | ------------------ | -------------------------------- | --------------------------------- |
 | `pluginGroup`      | `dev.reginaldomorais.claudedock` | groupId do artefato               |
-| `pluginVersion`    | `0.12.0`                         | versão do plugin                  |
+| `pluginVersion`    | `0.11.2`                         | versão do plugin                  |
 | `platformVersion`  | `2026.2`                         | IntelliJ IDEA usado na compilação |
 | `pluginSinceBuild` | `252`                            | build mínima suportada            |
 

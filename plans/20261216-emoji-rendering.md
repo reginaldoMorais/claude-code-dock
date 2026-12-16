@@ -1,6 +1,6 @@
 # Emojis coloridos nas sessões do Claude Code Dock
 
-> **Status:** concluído em 2026-12-16, para a versão 0.12.0. 197 testes verdes.
+> **Status:** concluído em 2026-12-16, para a versão 0.11.2. 197 testes verdes.
 >
 > - **IDE real:** emojis simples coloridos e alinhados em respostas do Claude; `↩ ⚠ # 1` seguem como texto.
 > - **Limitação aceita:** bandeiras e emojis compostos (🇧🇷, 👍🏽, 👨‍💻) saem quebrados. O JediTerm reserva de 4 a 11 colunas para eles, e o Claude Code conta 2.
