@@ -4,11 +4,17 @@
 > Atualize-o ao fim de cada sessão significativa.
 
 - **Projeto:** Claude Code Dock — tool window dedicada para o Claude Code em IDEs JetBrains
-- **Última atualização:** 2026-10-18
+- **Última atualização:** 2026-12-16
 
 ---
 
 ## Estado atual
+
+**v1.13 — emojis em cores (RF-63) e DEF-14 corrigido; 197 testes verdes.** As sessões usam a fonte
+de emoji do sistema, por `ClaudeTerminalRunner.kt` e `ClaudeEmojiFont.kt`. Aprovado no IDE real com
+respostas do Claude. Bandeiras e emojis compostos ainda saem quebrados, por limite do JediTerm
+(Achado 46). Sem confirmação manual registrada: seleção e cópia, zoom e split com emojis. Sai na
+**0.12.0**. Plano: `plans/20261216-emoji-rendering.md`. O estado da v1.12.1, abaixo, segue valendo.
 
 **v1.12.1 — DEF-13 corrigido e aprovado no IDE real (T-3.87); 187 testes verdes.** O ícone das
 ações (RF-09, RF-49) era desenhado junto do texto do menu: tinha 20 px, e o gutter do menu
@@ -111,7 +117,7 @@ v1.9.2 (T-2.\*) em `462e425`. 136 testes verdes, zero warnings — medidos em 20
 > **Duas numerações, e não são a mesma.** O `SPEC.md` tem versionamento próprio (`v1.x`), que
 > conta rodadas de especificação; o release segue SemVer (`0.x.y`), no `CHANGELOG.md` e nas tags
 > do git. Mapa do que já saiu: **0.6.0** ← SPEC v1.5.1 · **0.7.0** ← SPEC v1.8.2 · **0.8.0** ←
-> SPEC v1.9 · **0.8.1** ← SPEC v1.9.4 · **0.9.0** ← SPEC v1.10.2 · **0.10.0** ← SPEC v1.11 · **0.11.0** ← SPEC v1.12. Cada release tem também uma
+> SPEC v1.9 · **0.8.1** ← SPEC v1.9.4 · **0.9.0** ← SPEC v1.10.2 · **0.10.0** ← SPEC v1.11 · **0.11.0** ← SPEC v1.12 · **0.11.1** ← SPEC v1.12.1 · **0.12.0** ← SPEC v1.13. Cada release tem também uma
 > tag `-rc` no commit do código, anterior ao da publicação.
 
 | Artefato                                                         | Estado                                                                                                                                           |
@@ -121,7 +127,7 @@ v1.9.2 (T-2.\*) em `462e425`. 136 testes verdes, zero warnings — medidos em 20
 | [SPEC.md](SPEC.md) _(anterior)_                                  | **v1.11** — RF-54 a RF-57, RNF-35/RNF-36, DEF-10, Achados 37 a 41; RNF-19 e RNF-22 revistos                                                     |
 | [SPEC.md](SPEC.md) _(anterior)_                                  | **v1.10.2** — RF-50, RF-51, RF-53; RF-52 condicional; DEF-09; Achados 33/34/35/36; Q-32 (executável) e Q-33 (fechada); R-23 substituído por R-29 |
 | `HANDOFF.md`                                                     | ✅ Este arquivo, com RF-49, a receita do cache do Gradle e o inventário de roteiros                                                              |
-| [../../CHANGELOG.md](../../CHANGELOG.md)                         | ✅ Keep a Changelog + SemVer; última entrada **0.11.0** (2026-08-17). `gradle.properties` em `pluginVersion = 0.11.0`                            |
+| [../../CHANGELOG.md](../../CHANGELOG.md)                         | ✅ Keep a Changelog + SemVer; última entrada **0.12.0** (2026-12-16). `gradle.properties` em `pluginVersion = 0.12.0`                            |
 | Código do plugin                                                 | ✅ **163 testes, 0 falhas, 0 erros**; **zero warnings**. A v1.11 acrescentou 21 testes                                                           |
 | **RF-58/RF-59/RF-62 (nome da aba, F1)**                          | ✅ **Implementados.** `ClaudeTabTitle.display`, `TAB_ENDED`, `applyTabName`, `RenameTabAction` + registro em `ToolWindowContextMenu`             |
 | **RF-60/RF-61 (subtítulo da pane, F2)**                          | ✅ **Implementados.** `PANE_SUBTITLE` + `drawSubtitle` na faixa que já era pintada                                                              |
@@ -928,6 +934,22 @@ suíte roda ao fim de cada fase, e cada código novo ou alterado leva teste junt
 ---
 
 ## Log
+
+### 2026-12-16 — RF-63: emojis em cores, e DEF-14 achado no caminho
+
+**197 testes verdes (eram 187).** `❓` e `↩️` saíam monocromáticos porque a plataforma fica com a
+primeira fonte que tem o caractere. A causa foi lida no bytecode e medida no JBR antes de mexer em
+código, e o painel real foi desenhado em imagem com o runner antigo e o novo. No IDE real, com
+respostas do Claude, os emojis simples saíram coloridos e alinhados (T-3.88).
+
+O `verifyPlugin`, rodado por causa das subclasses novas, achou **DEF-14**, que era anterior:
+`expandUserHome` não existe na 252.
+
+**Duas armadilhas do `runIde`:** reiniciar a IDE por dentro dela (tela de plugins) volta com a
+configuração padrão, **sem o plugin**; e o Gradle não compila enquanto a IDE de teste está aberta.
+
+Em aberto: macOS e Windows não foram testados; `PathEnvironmentVariableUtil.findInPath` está
+marcado para remoção na 263.
 
 ### 2026-10-18 — DEF-13: o ícone das ações saía do gutter do menu
 

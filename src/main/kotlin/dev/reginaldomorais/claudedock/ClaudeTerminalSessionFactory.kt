@@ -9,21 +9,21 @@ import com.intellij.terminal.JBTerminalWidgetListener
 import com.intellij.terminal.ui.TerminalWidget
 import dev.reginaldomorais.claudedock.settings.ClaudeDockProjectSettings
 import dev.reginaldomorais.claudedock.settings.ClaudeDockSettings
-import org.jetbrains.plugins.terminal.LocalTerminalDirectRunner
 import org.jetbrains.plugins.terminal.ShellStartupOptions
 import java.awt.event.FocusAdapter
 import java.awt.event.FocusEvent
 import java.io.File
 
 /**
- * Único ponto de acoplamento com a API de terminal da plataforma (RNF-15).
+ * Ponto de acoplamento com a API de terminal da plataforma (RNF-15), junto de
+ * [ClaudeTerminalRunner], que cuida só do painel que desenha a sessão.
  *
  * `startShellTerminalWidget` é o mesmo caminho usado internamente por
  * `TerminalToolWindowManager.createShellWidget`, então os `LocalTerminalCustomizer`
  * registrados — inclusive o do plugin oficial da Anthropic, que injeta
  * `CLAUDE_CODE_SSE_PORT` — também se aplicam às sessões criadas aqui.
  *
- * Se um upgrade do IDE quebrar a integração, é este arquivo que precisa de revisão.
+ * Se um upgrade do IDE quebrar a integração, são estes dois arquivos que precisam de revisão.
  */
 object ClaudeTerminalSessionFactory {
 
@@ -54,7 +54,7 @@ object ClaudeTerminalSessionFactory {
         command: String,
         host: SessionHost,
     ): TerminalWidget {
-        val runner = LocalTerminalDirectRunner.createTerminalRunner(project)
+        val runner = ClaudeTerminalRunner(project)
         val configDir = ClaudeDockProjectSettings.getInstance(project).effectiveConfigDir()
         val options = ShellStartupOptions.Builder()
             .workingDirectory(ClaudeWorkingDirectory.resolve(project.basePath))

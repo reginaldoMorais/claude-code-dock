@@ -1,8 +1,9 @@
 # SPEC — Claude Code Dock: tool window dedicada para JetBrains
 
-- **Versão:** 1.12.1
-- **Data:** 2026-10-18
-- **Status:** **v1.12.1 — DEF-13 corrigido: o ícone das ações (RF-09, RF-49) saía do gutter do menu
+- **Versão:** 1.13
+- **Data:** 2026-12-16
+- **Status:** **v1.13 — RF-63 (emojis em cores) e DEF-14 (sessão que não abria na 2025.2)
+  implementados. 197 testes verdes. T-3.88 aprovado no essencial no IDE real.** _Status anterior:_ **v1.12.1 — DEF-13 corrigido: o ícone das ações (RF-09, RF-49) saía do gutter do menu
   e era desenhado junto do texto. 187 testes verdes. T-3.87 aprovado no IDE real.** _Status anterior:_ **v1.12 — RF-58 a RF-62 implementados e validados no IDE real; 184 testes verdes.**
   **O F3 encontrou dois defeitos, os dois corrigidos e reverificados:** DEF-11 (o subtítulo nascia
   invisível e sem alvo visível) e **DEF-12** (todo item de menu popup agia sobre a pane errada —
@@ -54,6 +55,7 @@
 > | 1.11   | 2026-08-10 | **Kokoro-ONNX como motor de voz (RF-54/RF-55), seletor de voz também para o Piper (RF-56) e reprodução em streaming (RF-57).** O `Clip` era o gargalo, não o motor: os dois motores sempre emitiram PCM incrementalmente (Achado 39). **DEF-10** — 40 das 173 vozes do Piper tocavam 38% aceleradas, por sample rate fixo no código. Daemon, modelo int8, CLI próprio e cache de grafo **medidos e recusados** (D-48, D-50 a D-52)                                                                                                          |
 > | 1.12   | 2026-08-17 | **Renomear a aba e nomear a sessão dividida (RF-58 a RF-62).** A metade da aba é reuso puro: `ToolWindowTabRenameActionBase` já existe na plataforma e o Terminal a registra em `ToolWindowContextMenu` (D-53) — zero linha de UI nossa. A metade da pane esbarra em **Q-28**, e é resolvida sem revogá-la: o subtítulo é pintado na faixa de respiro que `ClaudeSessionPadding` já desenha, custando **zero altura** (D-54). O `(encerrado)` era o ponto de falha (Achado 43) |
 > | 1.12.1 | 2026-10-18 | **DEF-13** — o ícone de 20 px das ações caía na coluna do texto do menu: `BegMenuItemUI` só põe no gutter ícones de até 18 px. Ações passam a usar `claudeDuckAction.svg` (16 px); a tool window segue em 20 px (D-56, Achado 45) |
+> | 1.13 | 2026-12-16 | **RF-63** — emojis em cores na sessão, com a fonte de emoji do sistema (D-57, Achado 46). **DEF-14** — na 252, a sessão não abria com `CLAUDE_CONFIG_DIR` definido |
 > | 1.10.2 | 2026-08-09 | **DEF-09 resolvido, e não era o que a v1.10.1 dizia.** A barra da seleção deixa de ser `JBPopup` e vira filho do `JLayeredPane` em `POPUP_LAYER` (**RF-53**): quem a derrubava era o `IdePopupManager.closeAllPopups`, medido com instrumentação. Funciona com e sem `Shift` — exigir `Shift` foi proposto e recusado. **Achado 36**: mecanismo confirmado ≠ causa observada                                                           |
 > | 1.10.1 | 2026-08-09 | **DEF-09, primeira tentativa — não resolveu.** Atribuiu o sintoma ao `TerminalPanel.scrollArea`, que chama `updateSelection(null)` incondicionalmente. O mecanismo é real e verificado no bytecode, mas não era a causa. Sobraram duas mudanças que se sustentam sozinhas: não ouvir `TerminalSelectionChangesListener` e agir sobre o trecho capturado ([snapshot]). Ícone de RF-51 para o cinza neutro (`AllIcons.Actions.Profile`)  |
 > | 1.10   | 2026-08-08 | Três pedidos avaliados. **RF-50** — play do trecho no popup da seleção, **revogando o teto de dois botões de R-23** com critério novo (Achado 34). **RF-51** — `/usage` no cabeçalho, entregue como envio à sessão e **não** como popup, porque o popup exigiria o token do usuário (Achado 35). **Colar print screen recusado como RF**: o CLI já implementa o caminho e o que falta é um pacote do sistema (Achado 33, Q-32, T-3.62) |
@@ -673,6 +675,20 @@ flowchart TD
 > **Nota de forma.** Este é o primeiro diagrama `mermaid` do documento — as 11 versões anteriores
 > usaram blocos ASCII, e eles continuam onde estão. A troca aqui é deliberada e local: o roteiro
 > de SDD pede **o nó que quebra em destaque**, e destaque é o que o ASCII não faz.
+
+### DEF-14 — na 252, a sessão não abria com diretório de configuração definido _(v1.13)_
+
+**Sintoma:** `NoSuchMethodError` em `ClaudeEnvironment.build`, só na 252 e só com
+`CLAUDE_CONFIG_DIR` configurado (RF-19). Não foi reproduzido em uso: quem apontou foi o
+`verifyPlugin`.
+
+**Causa:** `OSAgnosticPathUtil.expandUserHome` não existe na 252, a mínima suportada. A compilação
+é contra a 2026.2, então nada acusava.
+
+**Correção:** a expansão do `~` passou a ser feita em `ClaudeEnvironment`, com a mesma regra da
+plataforma. O `verifyPlugin` agora dá **Compatible** em 252, 253, 261, 262 e 263; a tarefa ainda
+termina em falha por uso de API interna, anterior a esta rodada (`textListCellRenderer` e
+`ToolWindowFactory`).
 
 ### DEF-13 — o ícone das ações era desenhado junto do texto do menu _(v1.12.1)_
 
@@ -1574,6 +1590,7 @@ reimplementação frágil.**
 | **RF-60**     | _(v1.12; **revisto no F3 por DEF-11**)_ Ao **dividir**, cada pane DEVE receber um rótulo automático distinto (`Sessão 1`, `Sessão 2`, …), substituível por rename e apagável em branco. O default original — nascer vazia — tornou o recurso invisível e deixou o alvo do menu sem marca na tela. O plugin DEVE permitir **nomear a sessão em foco** — o subtítulo da pane —, pelo menu do cabeçalho, sobre a mesma pane que as demais ações do cabeçalho já operam (RF-38, D-34). O subtítulo é por pane, e uma aba com N panes tem até N subtítulos distintos.                                                                                                                                                                            |
 | **RF-61**     | _(v1.12)_ O subtítulo DEVE ser desenhado **na faixa de respiro da própria pane** (RF-28), sem criar barra de título e **sem roubar altura** do terminal — a objeção que sustenta Q-28. Quando a faixa não comporta a linha de texto, o subtítulo DEVE ser omitido, nunca desenhado por cima do conteúdo nem forçando o respiro a crescer.                                                                                                            |
 | **RF-62**     | _(v1.12)_ Nome em branco DEVE ser tratado como **"volte ao padrão"**, e não como erro: na aba devolve o nome automático de RF-16; na pane apaga o subtítulo. Cancelar o diálogo ou a edição in-place NÃO DEVE alterar nada — cancelar e apagar são intenções diferentes.                                                                                                                                                                            |
+| **RF-63**     | _(v1.13)_ Grafemas com apresentação de emoji DEVEM ser desenhados com a fonte de emoji do sistema. Caracteres que o Unicode trata como texto NÃO DEVEM mudar. Sem fonte de emoji instalada, vale a escolha da plataforma. |
 | ~~**RF-52**~~ | _(v1.10; **ARQUIVADO em 2026-08-09, sem código**)_ Interceptar `Ctrl+V` para colar imagem. **A condição que o autorizaria nunca se cumpriu:** T-3.62 rodou depois de `sudo apt install wl-clipboard` e a imagem **foi anexada** — o `Ctrl+V` chega ao CLI dentro da janela dedicada (Q-32 respondida). A causa era o pacote ausente, não o plugin (Achado 33).                                                                                                                                                    |
 
 ---
@@ -1645,6 +1662,8 @@ reimplementação frágil.**
   configurações são isoladas em seu próprio componente.
 - **RNF-15** — Todo acesso a API de terminal da plataforma DEVE estar concentrado em **uma única
   classe**, limitando a superfície de quebra em upgrades de IDE a um só arquivo.
+  _(Revisto em v1.13)_ São **dois** arquivos: `ClaudeTerminalSessionFactory.kt`, que cria a sessão, e
+  `ClaudeTerminalRunner.kt`, que cuida do painel que a desenha (D-57).
 - **RNF-16** — Conforme `CLAUDE.md`: identificadores em inglês, comentários em português.
 
 ### Escalabilidade
@@ -3049,6 +3068,7 @@ abre no visualizador do IDE de ponta a ponta.
 | **T-3.85**     | _(v1.12)_ **Mede CB-74 no IDE real.** Com duas panes nomeadas, acionar "Trocar de lado" e depois "Girar divisão": cada nome viaja com a sua pane, sem trocar de dono. Em seguida "Fechar esta sessão" na de cima: a sobrevivente mantém o **próprio** nome                                                                                                                                                     |
 | **T-3.86**     | _(v1.12)_ **Mede RF-62.** Renomear a aba para vazio: volta o nome automático (`Claude`, `Claude (2)`…). Apagar o subtítulo de uma pane: a faixa volta a ser só cor. Nos dois casos, **cancelar** em vez de apagar não muda nada — é a distinção que o RF-62 exige                                                                                                                                              |
 | **T-3.87**     | _(v1.12.1, ✅ aprovado em 2026-10-18)_ **Mede DEF-13.** Em `runIde`, temas claro e escuro: o pato de "Enviar Seleção para o Claude Code" (menu de contexto do editor e _Tools_) e de "Abrir Claude Code Dock" (_Tools_) aparece na coluna de ícones, alinhado aos vizinhos, e não colado ao texto. O ícone da barra lateral continua em 20 px |
+| **T-3.88**     | _(v1.13, ✅ aprovado no essencial em 2026-12-16)_ **Mede RF-63.** Em `runIde`, pedir ao Claude `❓ ↩️ 📎 ✅ ⚠️ ❤️ 1️⃣` e `↩ ⚠ # 1`: a primeira linha sai colorida e alinhada, a segunda como texto. Faltam seleção e cópia, zoom e split |
 
 ### Testes de regressão
 
@@ -3929,6 +3949,20 @@ entregue"), não a do RF-30.
 descobriria isto sozinho?" é a pergunta, e ela tem resposta observável. Pelo mesmo critério, se o
 menu de contexto da aba virar lugar habitual do plugin em rodadas futuras, o item do cabeçalho
 passa a ser candidato a remoção — e não a patrimônio.
+
+### Achado 46 — o terminal sabia pintar emoji, mas escolhia outra fonte _(v1.13)_
+
+`JBTerminalPanel.getFontToDisplay` delega a `ComplementaryFontsRegistry`, que devolve a **primeira**
+fonte capaz de exibir o caractere e ignora a apresentação pedida. `❓` caía em Noto Sans Symbols2, e
+`↩️` ficava com a JetBrains Mono. Já `✅` saía colorido, porque só a fonte de emoji o tem.
+
+**D-57:** trocar só a fonte, no método que a plataforma já consulta por grafema, por subclasses em
+`ClaudeTerminalRunner.kt`. Buffer, largura e pintura ficam intactos. Emoji é o que o Unicode marca
+como tal ou o que vem com VS16; `↩`, `⚠` e `#` sozinhos seguem como texto, pois ocupam uma coluna.
+
+**Limite aceito:** o JediTerm soma a largura de cada pedaço de uma sequência (🇧🇷 = 4 colunas,
+👨‍👩‍👧‍👦 = 11), e o CLI conta 2. Bandeiras e emojis compostos saem quebrados. Consertar exigiria
+mudar como o buffer guarda o texto, com risco para cópia, seleção e cursor.
 
 ### Achado 45 — um ícone não tem um tamanho, tem um tamanho por lugar _(v1.12.1)_
 
